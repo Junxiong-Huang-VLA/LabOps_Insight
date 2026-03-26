@@ -1,0 +1,722 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+/* ==================== 顶部标题 ==================== */
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ==================== 主要内容区域 ==================== */
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: 800px;
+}
+
+/* ==================== 左侧视频区域 ==================== */
+.left-section {
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    background: #fafafa;
+}
+
+/* 顶部按钮区 */
+.top-buttons {
+    display: flex;
+    gap: 0;
+    background: white;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.diag-btn {
+    flex: 1;
+    padding: 12px 20px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    margin-right: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #555;
+}
+
+.diag-btn:last-of-type {
+    margin-right: 0;
+}
+
+.diag-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.diag-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.view-all-btn {
+    padding: 12px 35px;
+    background: white;
+    border: 2px solid #667eea;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #667eea;
+    cursor: pointer;
+    margin: 15px auto;
+    display: block;
+    transition: all 0.3s ease;
+}
+
+.view-all-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* 视频区域 */
+.video-section {
+    border-bottom: 1px solid #e0e0e0;
+    background: white;
+    margin: 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.section-title {
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 2px solid #667eea;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+}
+
+.yolo-title {
+    background: linear-gradient(90deg, #fff5f5 0%, #ffe0e0 100%);
+    border-bottom: 2px solid #e74c3c;
+    color: #c0392b;
+}
+
+.video-player-wrapper {
+    position: relative;
+    background: #000;
+}
+
+.video-player-wrapper video {
+    width: 100%;
+    display: block;
+    min-height: 280px;
+}
+
+.video-time {
+    position: absolute;
+    bottom: 55px;
+    left: 20px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.95));
+    color: white;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* 上传区域 */
+.upload-area {
+    padding: 50px 30px;
+    text-align: center;
+    background: white;
+    margin: 10px;
+    border-radius: 10px;
+    border: 3px dashed #667eea;
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+    border-color: #764ba2;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+}
+
+.upload-label {
+    cursor: pointer;
+    display: block;
+}
+
+.upload-icon {
+    font-size: 56px;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.upload-area p {
+    font-size: 16px;
+    color: #555;
+    margin: 10px 0;
+}
+
+.upload-hint {
+    font-size: 13px !important;
+    color: #999;
+}
+
+.analyze-btn {
+    margin-top: 25px;
+    padding: 14px 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.analyze-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+.analyze-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 进度显示 */
+.progress-section {
+    padding: 25px;
+    margin: 10px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.progress-bar {
+    width: 100%;
+    height: 30px;
+    background: #e0e0e0;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    transition: width 0.3s ease;
+    width: 0%;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.5);
+}
+
+.progress-text {
+    text-align: center;
+    color: #555;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* ==================== 右侧结果区域 ==================== */
+.right-section {
+    display: flex;
+    flex-direction: column;
+    background: #fafafa;
+}
+
+/* 文本总结区域 */
+.text-summary-section {
+    border-bottom: 1px solid #e0e0e0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 10px;
+    margin-bottom: 5px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.section-header {
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.section-title-text {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.summary-tabs {
+    display: flex;
+    gap: 0;
+    background: #f8f9fa;
+}
+
+.summary-tab {
+    flex: 1;
+    padding: 12px;
+    background: white;
+    border: none;
+    border-right: 1px solid #e0e0e0;
+    border-bottom: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.summary-tab:last-child {
+    border-right: none;
+}
+
+.summary-tab.active {
+    background: white;
+    color: #667eea;
+    border-bottom-color: #667eea;
+    font-weight: 600;
+}
+
+.summary-tab:hover {
+    background: #f8f9fa;
+    color: #667eea;
+}
+
+.summary-content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.summary-label {
+    padding: 10px 15px;
+    background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+    border-left: 4px solid #667eea;
+    margin-bottom: 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    border-radius: 4px;
+}
+
+.summary-text {
+    flex: 1;
+    padding: 20px;
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow-y: auto;
+    min-height: 150px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #444;
+}
+
+.placeholder {
+    color: #aaa;
+    text-align: center;
+    padding: 30px;
+    font-style: italic;
+}
+
+/* 时序结果区域 */
+.timeline-result-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 5px 10px 10px 10px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.output-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.output-label {
+    padding: 10px 15px;
+    background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+    border-left: 4px solid #764ba2;
+    margin-bottom: 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    border-radius: 4px;
+}
+
+#timeline-output {
+    flex: 1;
+    padding: 20px;
+    border: 1px solid #e0e0e0;
+    background: #f8f9fa;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #444;
+    resize: none;
+    min-height: 250px;
+    line-height: 1.6;
+}
+
+#timeline-output:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* ==================== 日历弹窗 ==================== */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 2% auto;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 1300px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+.close {
+    float: right;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px 20px;
+    color: white;
+    transition: all 0.2s;
+}
+
+.close:hover {
+    color: #ddd;
+    transform: scale(1.1);
+}
+
+.modal-header {
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* 日历布局 */
+.calendar-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 650px;
+}
+
+/* 左侧日历 */
+.calendar-section {
+    border-right: 1px solid #e0e0e0;
+    padding: 25px;
+    background: #fafafa;
+}
+
+.month-selector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 15px 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+#year-select {
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    background: transparent;
+    cursor: pointer;
+}
+
+.selector-arrows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.selector-arrows button {
+    border: 1px solid #667eea;
+    background: white;
+    color: #667eea;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.selector-arrows button:hover {
+    background: #667eea;
+    color: white;
+}
+
+/* 日历表格 */
+.calendar-table {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.weekday {
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: white;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: 85px;
+}
+
+.calendar-day {
+    border-right: 1px solid #f0f0f0;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    background: white;
+}
+
+.calendar-day:nth-child(7n) {
+    border-right: none;
+}
+
+.calendar-day:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    transform: scale(1.05);
+    z-index: 1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.calendar-day.selected {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.calendar-day.today {
+    background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.4);
+}
+
+.day-number {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.day-label {
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+/* 右侧今日总结 */
+.daily-summary-section {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    background: white;
+}
+
+.summary-section-header {
+    margin-bottom: 20px;
+}
+
+.summary-title-bar {
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.summary-text-label {
+    padding: 10px 15px;
+    background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+    border-left: 4px solid #667eea;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    border-radius: 4px;
+}
+
+.summary-table {
+    flex: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.summary-row {
+    display: grid;
+    grid-template-columns: auto 1fr 2fr;
+    border-bottom: 1px solid #e0e0e0;
+    transition: all 0.2s;
+}
+
+.summary-row:last-child {
+    border-bottom: none;
+}
+
+.summary-row:hover {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+}
+
+.cell {
+    padding: 15px;
+    border-right: 1px solid #e0e0e0;
+    font-size: 14px;
+}
+
+.cell:last-child {
+    border-right: none;
+}
+
+.cell-time {
+    font-weight: 600;
+    color: #667eea;
+    background: #f8f9fa;
+}
+
+.cell-category {
+    background: white;
+    color: #555;
+}
+
+.cell-summary {
+    background: white;
+    color: #444;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 1200px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .left-section {
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .calendar-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .calendar-section {
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+    }
+}
+
+/* ==================== 滚动条美化 ==================== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #6a3e8f 100%);
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>实验视频分析系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: #ecf0f1; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 800px; margin: 20px; background: white; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 28px; font-weight: 500; margin-bottom: 10px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .content { padding: 40px; }
+        .upload-area { border: 3px dashed #3498db; border-radius: 10px; padding: 60px 40px; text-align: center; background: #f8f9fa; cursor: pointer; transition: all 0.3s; }
+        .upload-area:hover { background: #e8f4f8; border-color: #2980b9; }
+        .upload-area.dragover { background: #d6eaf8; border-color: #2471a3; transform: scale(1.02); }
+        .upload-icon { font-size: 64px; margin-bottom: 20px; }
+        .upload-text { font-size: 18px; color: #34495e; margin: 10px 0; font-weight: 500; }
+        .upload-hint { font-size: 14px; color: #7f8c8d; }
+        .file-info { margin-top: 25px; padding: 20px; background: #d4edda; border-radius: 8px; color: #155724; font-size: 14px; }
+        .analyze-btn { margin-top: 30px; width: 100%; padding: 15px; background: #34495e; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .analyze-btn:hover:not(:disabled) { background: #2c3e50; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .progress-section { padding: 30px; text-align: center; display: none; }
+        .progress-bar { width: 100%; height: 35px; background: #ecf0f1; border-radius: 20px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #3498db 0%, #2980b9 100%); transition: width 0.3s; border-radius: 20px; }
+        .progress-text { font-size: 16px; color: #34495e; font-weight: 500; }
+        .result-section { padding: 40px; text-align: center; display: none; background: #f8f9fa; }
+        .success-icon { font-size: 72px; margin-bottom: 20px; }
+        .success-text { font-size: 24px; color: #27ae60; font-weight: 600; margin-bottom: 15px; }
+        .result-info { font-size: 14px; color: #7f8c8d; margin: 10px 0; }
+        .download-btn { margin: 20px 10px; padding: 15px 40px; background: #27ae60; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .download-btn:hover { background: #229954; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(39,174,96,0.3); }
+        .secondary-btn { background: #7f8c8d; }
+        .secondary-btn:hover { background: #6c7a7b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 实验视频分析系统</h1>
+            <p>上传视频 → AI分析 → 生成图文PDF报告</p>
+        </div>
+
+        <!-- 上传区域 -->
+        <div id="upload-section" class="content">
+            <div class="upload-area" id="upload-area">
+                <input type="file" id="video-upload" accept="video/*" hidden>
+                <label for="video-upload" style="cursor: pointer; display: block;">
+                    <div class="upload-icon">📹</div>
+                    <p class="upload-text">点击选择或拖拽视频文件</p>
+                    <p class="upload-hint">支持 MP4, AVI, MOV 等格式</p>
+                </label>
+            </div>
+            <div id="file-info" class="file-info" style="display:none;"></div>
+            <button id="analyze-btn" class="analyze-btn" disabled>开始分析并生成PDF报告</button>
+        </div>
+
+        <!-- 进度区域 -->
+        <div id="progress-section" class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-text" id="progress-text">准备中...</p>
+        </div>
+
+        <!-- 结果区域 -->
+        <div id="result-section" class="result-section">
+            <div class="success-icon">✅</div>
+            <div class="success-text">分析完成！</div>
+            <p class="result-info">PDF报告已生成</p>
+            <p class="result-info" id="result-details">包含关键帧分析和详细描述</p>
+            <button class="download-btn" id="download-pdf-btn">📄 下载PDF报告</button>
+            <button class="download-btn secondary-btn" onclick="location.reload()">分析新视频</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let uploadedFile = null;
+        let currentOutputDir = '';
+
+        const uploadInput = document.getElementById('video-upload');
+        const uploadArea = document.getElementById('upload-area');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        
+        uploadInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+        
+        function handleFile(file) {
+            uploadedFile = file;
+            analyzeBtn.disabled = false;
+            
+            document.getElementById('file-info').innerHTML = `
+                <strong>已选择：</strong>${file.name}<br>
+                <strong>大小：</strong>${(file.size/1024/1024).toFixed(2)} MB
+            `;
+            document.getElementById('file-info').style.display = 'block';
+        }
+        
+        analyzeBtn.addEventListener('click', async function() {
+            if (!uploadedFile) return;
+            
+            document.getElementById('upload-section').style.display = 'none';
+            document.getElementById('progress-section').style.display = 'block';
+            analyzeBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('video', uploadedFile);
+                
+                updateProgress(5, '上传视频中...');
+                
+                const response = await fetch(`${API_BASE}/api/analyze`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('上传失败');
+                
+                const result = await response.json();
+                currentOutputDir = result.output_dir;
+                
+                // 监听进度
+                const eventSource = new EventSource(`${API_BASE}/api/progress`);
+                
+                eventSource.onmessage = function(event) {
+                    const data = JSON.parse(event.data);
+                    if (data.progress >= 0 && data.progress <= 100) {
+                        updateProgress(data.progress, data.message);
+                    }
+                    
+                    if (data.progress === 100) {
+                        eventSource.close();
+                        showResult(currentOutputDir);
+                    }
+                };
+                
+                eventSource.onerror = function() {
+                    eventSource.close();
+                    console.log('SSE断开，等待结果...');
+                    // 每2秒检查结果
+                    const checkInterval = setInterval(async () => {
+                        try {
+                            const checkUrl = `${API_BASE}/api/video/${currentOutputDir}/analysis_report.pdf`;
+                            const response = await fetch(checkUrl, { method: 'HEAD' });
+                            if (response.ok) {
+                                clearInterval(checkInterval);
+                                showResult(currentOutputDir);
+                            }
+                        } catch (e) {
+                            console.log('等待PDF生成...');
+                        }
+                    }, 2000);
+                };
+                
+            } catch (error) {
+                console.error('分析失败:', error);
+                updateProgress(0, '分析失败，请重试');
+                setTimeout(() => location.reload(), 3000);
+            }
+        });
+        
+        function updateProgress(percent, message) {
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').textContent = `${message} (${percent}%)`;
+        }
+        
+        function showResult(outputDir) {
+            document.getElementById('progress-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            
+            document.getElementById('download-pdf-btn').onclick = () => {
+                window.open(`${API_BASE}/api/download_pdf/${outputDir}`, '_blank');
+            };
+        }
+        
+        console.log('系统就绪');
+    </script>
+</body>
+</html>

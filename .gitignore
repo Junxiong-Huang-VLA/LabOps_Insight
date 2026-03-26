@@ -1,0 +1,42 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime folders
+uploads/
+outputs/
+chunk/
+mem0_data/
+
+# Large media artifacts
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+
+# Model weights / binaries
+*.pt
+*.pth
+*.onnx
+*.pkl
+
+# Logs / temp
+*.log
+*.tmp

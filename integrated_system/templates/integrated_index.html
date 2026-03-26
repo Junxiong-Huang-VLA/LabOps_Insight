@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>整合视频分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            margin-right: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #eef0ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragging {
+            background: #e0e4ff;
+            border-color: #764ba2;
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .option-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .option-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .option-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .option-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .option-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .option-features {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .option-features li {
+            margin-left: 20px;
+            margin-bottom: 5px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .progress-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-bar-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .progress-message {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .result-content {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .download-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-download {
+            padding: 12px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-download:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .status-processing {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 整合视频分析系统</h1>
+            <p>手部识别 + AI理解 + PDF报告 一站式解决方案</p>
+        </div>
+
+        <div class="main-card">
+            <!-- 上传区域 -->
+            <div class="section">
+                <div class="section-title">📤 上传视频</div>
+                
+                <!-- 第一人称视角 -->
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 16px; font-weight: bold; color: #667eea;">🎥 第一人称视角</span>
+                        <span style="margin-left: 10px; font-size: 12px; color: #666;">(主视角 - 必选)</span>
+                    </div>
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📹</div>
+                        <div class="upload-text">点击或拖拽视频文件到此处</div>
+                        <div class="upload-hint">支持 MP4, AVI, MOV, MKV 格式，最大 500MB</div>
+                    </div>
+                    <input type="file" id="fileInput" accept="video/*" style="display: none;">
+                </div>
+                
+                <!-- 第三人称视角 -->
+                <div style="margin-top: 20px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 16px; font-weight: bold; color: #764ba2;">📷 第三人称视角</span>
+                        <span style="margin-left: 10px; font-size: 12px; color: #666;">(辅助视角 - 可选)</span>
+                        <span style="margin-left: 10px; padding: 2px 8px; background: #ffc107; color: white; border-radius: 4px; font-size: 11px;">即将开放</span>
+                    </div>
+                    <div class="upload-area" id="uploadAreaThird">
+                        <div class="upload-icon">📹</div>
+                        <div class="upload-text">点击或拖拽视频文件到此处</div>
+                        <div class="upload-hint">支持 MP4, AVI, MOV, MKV 格式，最大 500MB</div>
+                    </div>
+                    <input type="file" id="fileInputThird" accept="video/*" style="display: none;" disabled>
+                </div>
+            </div>
+
+            <!-- 分析选项 -->
+            <div class="section">
+                <div class="section-title">⚙️ 分析选项</div>
+                <div class="options-grid">
+                    <div class="option-card">
+                        <div class="option-header">
+                            <input type="checkbox" class="option-checkbox" id="handDetection" checked>
+                            <label class="option-title" for="handDetection">手部动作识别</label>
+                        </div>
+                        <div class="option-desc">使用MediaPipe识别手部骨架和手势</div>
+                        <ul class="option-features">
+                            <li>21点骨架可视化</li>
+                            <li>10+种手势识别</li>
+                            <li>位置判断</li>
+                            <li>动作统计</li>
+                        </ul>
+                    </div>
+
+                    <div class="option-card">
+                        <input type="checkbox" class="option-checkbox" id="aiAnalysis" checked>
+                        <label class="option-title" for="aiAnalysis">AI场景理解</label>
+                        <div class="option-desc">使用豆包AI分析视频内容</div>
+                        <ul class="option-features">
+                            <li>智能关键帧提取</li>
+                            <li>详细场景描述</li>
+                            <li>操作步骤分析</li>
+                            <li>环境细节识别</li>
+                        </ul>
+                    </div>
+
+                    <div class="option-card">
+                        <input type="checkbox" class="option-checkbox" id="pdfReport" checked>
+                        <label class="option-title" for="pdfReport">PDF报告生成</label>
+                        <div class="option-desc">生成图文并茂的分析报告</div>
+                        <ul class="option-features">
+                            <li>专业报告格式</li>
+                            <li>手势统计图表</li>
+                            <li>关键帧截图</li>
+                            <li>整合分析总结</li>
+                        </ul>
+                    </div>
+
+                    <div class="option-card">
+                        <input type="checkbox" class="option-checkbox" id="annotatedVideo" checked>
+                        <label class="option-title" for="annotatedVideo">标注视频输出</label>
+                        <div class="option-desc">生成带手部标注的视频文件</div>
+                        <ul class="option-features">
+                            <li>骨架线标注</li>
+                            <li>手势文字标签</li>
+                            <li>扩大边界框（包含器件）</li>
+                            <li>H.264编码</li>
+                        </ul>
+                        
+                        <!-- 边界框缩放选项 -->
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0;">
+                            <label style="display: block; font-size: 14px; color: #666; margin-bottom: 8px;">
+                                边界框大小: <span id="bboxScaleValue">1.8</span>倍
+                            </label>
+                            <input type="range" id="bboxScale" min="1.2" max="2.5" step="0.1" value="1.8" 
+                                   style="width: 100%;" 
+                                   oninput="document.getElementById('bboxScaleValue').textContent = this.value">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #999; margin-top: 4px;">
+                                <span>小</span>
+                                <span>大</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 新增：步骤检查选项 -->
+                    <div class="option-card" style="grid-column: span 2;">
+                        <div class="option-header">
+                            <input type="checkbox" class="option-checkbox" id="stepCheck" checked>
+                            <label class="option-title" for="stepCheck">操作步骤顺序检查</label>
+                        </div>
+                        <div class="option-desc">
+                            验证操作是否按照正确顺序进行，并在违规时发出报警提示
+                        </div>
+                        <div style="margin-top: 12px; padding: 12px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                            <div style="font-size: 14px; font-weight: bold; color: #856404; margin-bottom: 6px;">
+                                ⚠️ 规定操作顺序：
+                            </div>
+                            <ol style="margin-left: 20px; color: #856404; font-size: 13px;">
+                                <li>涂抹润滑液</li>
+                                <li>拿轴承到桌子</li>
+                                <li>安装支撑柱</li>
+                            </ol>
+                            <div style="margin-top: 8px; font-size: 12px; color: #856404;">
+                                • 跳过步骤：<span style="color: #dc3545;">红色报警</span><br>
+                                • 重复操作：<span style="color: #fd7e14;">橙色警告</span><br>
+                                • 正确操作：<span style="color: #28a745;">绿色提示</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 开始分析按钮 -->
+            <button class="btn btn-primary" id="analyzeBtn" disabled>
+                请先上传视频
+            </button>
+
+            <!-- 进度显示 -->
+            <div class="progress-section" id="progressSection">
+                <div class="section-title">⏳ 处理进度</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar">0%</div>
+                </div>
+                <div class="progress-message" id="progressMessage">准备开始...</div>
+            </div>
+
+            <!-- 结果显示 -->
+            <div class="results-section" id="resultsSection">
+                <div class="section-title">✅ 分析完成</div>
+                
+                <div class="result-card" id="handResultCard" style="display: none;">
+                    <div class="result-title">🤚 手部识别结果</div>
+                    <div class="result-content" id="handResultContent"></div>
+                </div>
+
+                <div class="result-card" id="aiResultCard" style="display: none;">
+                    <div class="result-title">🤖 AI分析结果</div>
+                    <div class="result-content" id="aiResultContent"></div>
+                </div>
+
+                <div class="download-buttons" id="downloadButtons"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let selectedFileThird = null;  // 第三视角文件（暂不处理）
+        let currentTaskId = null;
+
+        // 第一人称视角上传区域
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        
+        // 第三人称视角上传区域（仅UI展示）
+        const uploadAreaThird = document.getElementById('uploadAreaThird');
+        const fileInputThird = document.getElementById('fileInputThird');
+
+        // 第一人称视角 - 点击上传
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // 第一人称视角 - 文件选择
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                updateUploadArea();
+            }
+        });
+        
+        // 第三人称视角 - 点击提示（功能未开放）
+        uploadAreaThird.addEventListener('click', () => {
+            alert('第三人称视角功能正在开发中，敬请期待！\n\n当前版本仅支持第一人称视角的分析。');
+        });
+        
+        // 第三人称视角 - 拖拽提示（功能未开放）
+        uploadAreaThird.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+        
+        uploadAreaThird.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            alert('第三人称视角功能正在开发中，敬请期待！\n\n当前版本仅支持第一人称视角的分析。');
+        });
+
+        // 第一人称视角 - 拖拽上传
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragging');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragging');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragging');
+            
+            if (e.dataTransfer.files.length > 0) {
+                selectedFile = e.dataTransfer.files[0];
+                fileInput.files = e.dataTransfer.files;
+                updateUploadArea();
+            }
+        });
+
+        function updateUploadArea() {
+            if (selectedFile) {
+                uploadArea.innerHTML = `
+                    <div class="upload-icon">✅</div>
+                    <div class="upload-text">已选择: ${selectedFile.name}</div>
+                    <div class="upload-hint">大小: ${(selectedFile.size / 1024 / 1024).toFixed(2)} MB</div>
+                `;
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '🚀 开始分析';
+            }
+        }
+
+        // 开始分析
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            // 获取选项
+            const options = {
+                enable_hand_detection: document.getElementById('handDetection').checked,
+                enable_ai_analysis: document.getElementById('aiAnalysis').checked,
+                enable_pdf_report: document.getElementById('pdfReport').checked,
+                hand_annotation_video: document.getElementById('annotatedVideo').checked,
+                bbox_scale: parseFloat(document.getElementById('bboxScale').value),
+                enable_step_check: document.getElementById('stepCheck').checked,
+                keyframe_count: 12
+            };
+
+            // 检查至少选择一个功能
+            if (!options.enable_hand_detection && !options.enable_ai_analysis) {
+                alert('请至少选择一个分析功能！');
+                return;
+            }
+
+            // 禁用按钮
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = '处理中...';
+
+            // 显示进度
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+
+            // 准备表单
+            const formData = new FormData();
+            formData.append('video', selectedFile);
+            Object.keys(options).forEach(key => {
+                formData.append(key, options[key]);
+            });
+
+            try {
+                // 上传
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                currentTaskId = result.task_id;
+
+                // 开始轮询状态
+                pollStatus(currentTaskId);
+
+            } catch (error) {
+                alert('上传失败: ' + error.message);
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '🚀 开始分析';
+            }
+        });
+
+        // 轮询任务状态
+        async function pollStatus(taskId) {
+            let errorCount = 0;
+            const maxErrors = 3;
+            
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/status/${taskId}`);
+                    const status = await response.json();
+
+                    // 重置错误计数
+                    errorCount = 0;
+
+                    // 检查任务不存在
+                    if (status.status === 'not_found') {
+                        clearInterval(interval);
+                        alert('❌ 任务丢失\n\n可能原因：\n1）任务ID错误\n2）任务已过期被清理\n3）服务器重启导致任务丢失\n\n请刷新页面重新开始分析。');
+                        resetUI();
+                        return;
+                    }
+
+                    // 更新进度
+                    updateProgress(status);
+
+                    // 检查完成
+                    if (status.status === 'completed') {
+                        clearInterval(interval);
+                        showResults(status.results);
+                    } else if (status.status === 'error') {
+                        clearInterval(interval);
+                        alert('❌ 处理失败: ' + status.message);
+                        resetUI();
+                    }
+                } catch (error) {
+                    console.error('轮询错误:', error);
+                    errorCount++;
+                    
+                    if (errorCount >= maxErrors) {
+                        clearInterval(interval);
+                        alert('❌ 连接失败\n\n无法连接到服务器，请检查：\n1）服务器是否正在运行\n2）网络连接是否正常\n\n请刷新页面重试。');
+                        resetUI();
+                    }
+                }
+            }, 2000);
+        }
+
+        // 更新进度
+        function updateProgress(status) {
+            const progress = status.progress || 0;
+            const message = status.message || '处理中...';
+
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = progress + '%';
+            document.getElementById('progressMessage').textContent = message;
+        }
+
+        // 显示结果
+        function showResults(results) {
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // 手部识别结果
+            if (results.hand_detection) {
+                const card = document.getElementById('handResultCard');
+                card.style.display = 'block';
+                
+                const data = results.hand_detection;
+                let html = `
+                    <p><strong>总帧数：</strong>${data.total_frames.toLocaleString()}</p>
+                    <p><strong>检测到手部：</strong>${data.hand_detected_frames.toLocaleString()} 帧</p>
+                    <p><strong>检测率：</strong>${data.detection_rate.toFixed(1)}%</p>
+                `;
+                
+                // 显示边界框设置
+                if (data.bbox_scale) {
+                    html += `<p><strong>边界框缩放：</strong>${data.bbox_scale}倍</p>`;
+                }
+
+                // 显示步骤检查结果
+                if (data.step_check_enabled) {
+                    html += '<div style="margin-top: 15px; padding: 12px; background: #e7f3ff; border-radius: 8px; border-left: 4px solid #2196F3;">';
+                    html += '<p style="font-weight: bold; color: #1976D2; margin-bottom: 8px;">📋 步骤检查结果</p>';
+                    
+                    if (data.completed_steps && data.completed_steps.length > 0) {
+                        html += '<p><strong>完成步骤：</strong></p><ul style="margin-left: 20px;">';
+                        data.completed_steps.forEach(step => {
+                            html += `<li style="color: #28a745;">✅ ${step}</li>`;
+                        });
+                        html += '</ul>';
+                    } else {
+                        html += '<p style="color: #666;">未检测到已完成的步骤</p>';
+                    }
+                    
+                    if (data.alarm_count !== undefined) {
+                        const alarmColor = data.alarm_count > 0 ? '#dc3545' : '#28a745';
+                        html += `<p style="margin-top: 8px;"><strong>报警次数：</strong> 
+                                 <span style="color: ${alarmColor}; font-weight: bold;">${data.alarm_count}</span></p>`;
+                    }
+                    
+                    html += '</div>';
+                }
+
+                if (data.gestures && Object.keys(data.gestures).length > 0) {
+                    html += '<p style="margin-top: 15px;"><strong>手势统计：</strong></p><ul>';
+                    Object.entries(data.gestures).sort((a, b) => b[1] - a[1]).forEach(([gesture, count]) => {
+                        html += `<li>${gesture}: ${count.toLocaleString()} 次</li>`;
+                    });
+                    html += '</ul>';
+                }
+
+                document.getElementById('handResultContent').innerHTML = html;
+            }
+
+            // AI分析结果
+            if (results.ai_analysis) {
+                const card = document.getElementById('aiResultCard');
+                card.style.display = 'block';
+                
+                const data = results.ai_analysis;
+                const html = `
+                    <p><strong>关键帧数量：</strong>${data.keyframe_count}</p>
+                    <p><strong>分析内容：</strong>详细场景理解、操作步骤识别、环境分析</p>
+                    <p><strong>结果：</strong>已生成详细的AI分析报告</p>
+                `;
+                document.getElementById('aiResultContent').innerHTML = html;
+            }
+
+            // 下载按钮
+            const buttons = document.getElementById('downloadButtons');
+            buttons.innerHTML = '';
+
+            if (results.pdf_path) {
+                buttons.innerHTML += `
+                    <button class="btn-download" onclick="downloadFile('pdf')">
+                        📄 下载 PDF 报告
+                    </button>
+                `;
+            }
+
+            if (results.hand_detection && results.hand_detection.output_video) {
+                buttons.innerHTML += `
+                    <button class="btn-download" onclick="downloadFile('hand_video')">
+                        🎥 下载标注视频
+                    </button>
+                `;
+            }
+            
+            // 如果有报警日志，添加下载按钮
+            if (results.hand_detection && results.hand_detection.alarm_count > 0) {
+                buttons.innerHTML += `
+                    <button class="btn-download" onclick="downloadFile('alarm_log')" 
+                            style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        ⚠️ 下载报警日志
+                    </button>
+                `;
+            }
+
+            // 重置按钮
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = '🔄 分析新视频';
+        }
+
+        // 下载文件
+        function downloadFile(type) {
+            if (currentTaskId) {
+                window.location.href = `/api/download/${currentTaskId}/${type}`;
+            }
+        }
+
+        // 重置UI
+        function resetUI() {
+            analyzeBtn.disabled = false;
+            analyzeBtn.textContent = '🚀 开始分析';
+            document.getElementById('progressSection').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
